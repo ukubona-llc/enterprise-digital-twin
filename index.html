@@ -1241,7 +1241,11 @@ function generateEvent() {
   PREDICTORS.forEach(p=>{
     ST.predVals[p.id] = clamp(ST.predVals[p.id]+rand(-0.03,0.03),0,1);
   });
-  ST.jac = ST.jac.map(row => row.map(v => clamp(v+rand(-0.006,0.006),-1,1)));
+    const shockRow = randInt(0, OUTCOME_KEYS.length-1);
+    const shockCol = randInt(0, PREDICTORS.length-1);
+    ST.jac = ST.jac.map((row,ri) => row.map((v,ci) =>
+      clamp(v + (ri===shockRow && ci===shockCol ? rand(0.15,0.28)*(Math.random()>0.3?1:-1) : rand(-0.04,0.04)), -1, 1)
+    ));
 
   return ev;
 }
@@ -1493,7 +1497,7 @@ setInterval(()=>{
   renderStream();
   if (tick % 3 === 0) renderTicker();
   const active = document.querySelector('.panel.active')?.id?.replace('tab-','');
-  if (tick % 4 === 0 && active==='jacobian')   renderJacobian();
+  if (active==='jacobian') renderJacobian();
   if (tick % 4 === 0 && active==='regression') updateRegression();
   tick++;
 }, 10000); // ← 10 seconds per event
